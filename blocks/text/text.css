@@ -174,11 +174,13 @@ main .block.text {
     }
 
     &.biography-right {
-        float: right;
-        padding-left: 30px;
+        text-align: center;
 
         img {
+            display: block;
             width: 250px;
+            max-width: 100%;
+            margin: 0 auto;
         }
     }
 
@@ -218,6 +220,17 @@ main .block.text {
         &.eyebrow p {
             font-size: var(--body-font-size-m);
             letter-spacing: 0.8px;
+        }
+
+        &.biography-right {
+            float: right;
+            padding-left: 30px;
+            text-align: initial;
+
+            img {
+                display: inline;
+                margin: 0;
+            }
         }
     }
 }
