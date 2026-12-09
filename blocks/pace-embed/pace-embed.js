@@ -6,6 +6,48 @@
 /* eslint-disable radix */
 /* eslint-disable no-await-in-loop */
 
+const LAUNCHER_URLS = {
+  uat: 'https://launcher.1mind.com/ffkvwm9hdx',
+  sandbox: 'https://launcher.1mind.com/w67t9x5w2s',
+  staging: 'https://launcher.1mind.com/x5ww7qtngg',
+  prod: 'https://launcher.1mind.com/qp7w8lhck8',
+};
+
+function loadLauncher(container, params) {
+  // The 1mind launcher reads its parameters from location.search when it boots,
+  // so put them in the current URL (without navigating) before loading the script.
+  const url = new URL(window.location.href);
+  url.search = params.toString();
+  window.history.replaceState(window.history.state, '', url);
+
+  const widget = document.createElement('div');
+  widget.id = 'onemind-widget';
+  container.append(widget);
+  container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  const env = Object.keys(LAUNCHER_URLS).find((key) => container.classList.contains(key)) || 'sandbox';
+  const script = document.createElement('script');
+  script.src = LAUNCHER_URLS[env];
+  container.append(script);
+
+  // Open chat links in a new tab instead of navigating within the iframe
+  // (which fails due to X-Frame-Options on target sites)
+  function registerUrlHandler() {
+    if (!window.onemind) {
+      setTimeout(registerUrlHandler, 500);
+      return;
+    }
+    window.onemind.v1
+      .onUrlClicked((data) => {
+        window.open(data.url, '_blank', 'noopener,noreferrer');
+      })
+      .catch(() => {
+        setTimeout(registerUrlHandler, 1000);
+      });
+  }
+  registerUrlHandler();
+}
+
 export default async function decorate(block2) {
   block2.innerHTML = `  <form id="specialEventsForm">
     <input type="hidden" id="submission_date" name="submission_date" />
@@ -862,55 +904,8 @@ export default async function decorate(block2) {
     params.append('event_tents', document.querySelector('input[name="event_tents"]:checked').value);
     params.append('event_generators', document.querySelector('input[name="event_generators"]:checked').value);
 
-    // Navigate to launcher
-
-    // uat, sandbox, staging, prod
-    if (block2.classList.contains('uat')) {
-      window.location.href = `/drafts/jlui/development/issue1667/launcheruat?${params.toString()}`;
-    }
-    if (block2.classList.contains('sandbox')) {
-      window.location.href = `/drafts/jlui/development/issue1667/launchersandbox?${params.toString()}`;
-    }
-    if (block2.classList.contains('staging')) {
-      window.location.href = `/drafts/jlui/development/issue1667/launcherstaging?${params.toString()}`;
-    }
-    if (block2.classList.contains('prod')) {
-      window.location.href = `/drafts/jlui/development/issue1667/launcherprod?${params.toString()}`;
-    }
-
-    // window.location.href = "clark-county-launcher-v4-prod.html?" + params.toString();
-    // temporary for testing
-    // window.location.href = `/drafts/jlui/development/issue1667/launcher?${params.toString()}`;
-
-    // old code, re-enable after testing
-    // window.location.href = `/drafts/jlui/development/issue1667/launcher?${params.toString()}`;
-
-    // // find this embed block's container
-    // const container = form.closest('.block');
-
-    // // wipe the form UI
-    // container.innerHTML = "";
-
-    // // now load the launcher dynamically
-    // loadLauncher(container, params);
+    // Replace the form with the launcher on the same page
+    block2.innerHTML = '';
+    loadLauncher(block2, params);
   });
 }
-
-// async function loadLauncher(container, params) {
-//   // create the launcher wrapper
-//   const launcherDiv = document.createElement('div');
-//   launcherDiv.id = "onemind-widget";
-//   container.appendChild(launcherDiv);
-
-//   // attach the launcher script
-//   const script = document.createElement('script');
-//   script.defer = true;
-//   script.src = "https://launcher.1mind.com/w67t9x5w2s";
-
-//   // expose params before 1mind loads
-//   window.onemindBootstrap = {
-//     queryParams: Object.fromEntries(params.entries())
-//   };
-
-//   container.appendChild(script);
-// }
