@@ -1,0 +1,49 @@
+.double-callout .double-callout-row {
+  display: grid;
+  gap: 14px;
+  margin-top: 19px;
+  margin-bottom: 19px;
+}
+
+.double-callout .double-callout-panel {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--neutral-black-400);
+  border-top: 4px solid var(--secondary-orange-600);
+  border-radius: 4px;
+  background-color: #f6f4f2;
+  color: var(--neutral-black);
+  font-size: var(--body-font-size-s);
+  line-height: 1.5;
+}
+
+.double-callout .double-callout-panel > :is(h1, h2, h3) {
+  margin: 0 0 8px;
+  color: var(--primary-orange-600);
+}
+
+.double-callout .double-callout-panel > h1 {
+  font-size: 18px;
+}
+
+.double-callout .double-callout-panel > h2 {
+  font-size: 16px;
+}
+
+.double-callout .double-callout-panel > h3 {
+  font-size: 14px;
+}
+
+.double-callout .double-callout-panel > p {
+  margin: 0 0 8px;
+}
+
+.double-callout .double-callout-panel > :last-child {
+  margin-bottom: 0;
+}
+
+@media (width >= 700px) {
+  .double-callout .double-callout-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
