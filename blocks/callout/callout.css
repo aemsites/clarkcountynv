@@ -1,0 +1,23 @@
+.callout {
+  background-color: #fff8eb;
+  border-left: 4px solid var(--secondary-orange-600);
+  border-radius: 4px;
+  padding: 16px 24px;
+  margin: 16px 0;
+  color: var(--neutral-black);
+  font-family: var(--body-font-family);
+  line-height: 1.6;
+}
+
+.callout .callout-content > :first-child {
+  margin-top: 0;
+}
+
+.callout .callout-content > :last-child {
+  margin-bottom: 0;
+}
+
+.callout .callout-content strong {
+  color: var(--primary-orange-600);
+  font-weight: 700;
+}
