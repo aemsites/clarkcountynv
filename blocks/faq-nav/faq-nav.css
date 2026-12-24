@@ -310,6 +310,16 @@
   overflow-wrap: break-word;
 }
 
+.faq-nav .faq-nav-answer .faq-nav-align-center,
+.faq-nav .faq-nav-answer.faq-nav-align-center {
+  text-align: center;
+}
+
+.faq-nav .faq-nav-answer .faq-nav-align-right,
+.faq-nav .faq-nav-answer.faq-nav-align-right {
+  text-align: right;
+}
+
 .faq-nav .faq-nav-answer > :first-child {
   margin-top: 0;
 }

@@ -26,6 +26,24 @@ function appendTopicLabel(element, topic) {
   }
 }
 
+function alignAnswerText(element) {
+  const marker = element.textContent.match(/[ \t\u00a0]*\[\[(center|right)\]\]\s*$/i);
+  if (!marker) return;
+
+  let offset = 0;
+  const nodes = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  let node = nodes.nextNode();
+  while (node) {
+    const { length } = node.textContent;
+    if (offset + length > marker.index) {
+      node.textContent = node.textContent.slice(0, Math.max(0, marker.index - offset));
+    }
+    offset += length;
+    node = nodes.nextNode();
+  }
+  element.classList.add(`faq-nav-align-${marker[1].toLowerCase()}`);
+}
+
 function createQuestion(question, answer) {
   const details = createElement('details', 'faq-nav-question');
   const summary = createElement('summary', 'faq-nav-summary');
@@ -39,6 +57,10 @@ function createQuestion(question, answer) {
       paragraph.replaceWith(document.createElement('hr'));
     }
   });
+  answer.querySelectorAll('p, h1, h2, h3, h4, h5, h6').forEach(alignAnswerText);
+  if (!answer.querySelector('p, h1, h2, h3, h4, h5, h6, ul, ol, table, blockquote, pre, div, hr')) {
+    alignAnswerText(answer);
+  }
   answer.classList.add('faq-nav-answer');
   details.append(summary, answer);
   return details;
@@ -113,8 +135,8 @@ export default function decorate(block) {
     header.append(heading, count);
     const answers = createElement('div', 'faq-nav-answers');
     const items = questions.map(({ question, answer }) => {
-      const searchText = `${question} ${answer.textContent}`.toLowerCase();
       const details = createQuestion(question, answer);
+      const searchText = `${question} ${answer.textContent}`.toLowerCase();
       answers.append(details);
       return { details, searchText };
     });
