@@ -52,6 +52,20 @@
   border-bottom: 0;
 }
 
+.faq-nav .faq-nav-divider {
+  padding: 10px 13px;
+  border-bottom: 1px solid #d9d5d2;
+  background-color: #f5f2ef;
+  color: var(--primary-orange-600);
+  font-size: 12px;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.35;
+}
+
+.faq-nav .faq-nav-divider:last-child {
+  border-bottom: 0;
+}
+
 .faq-nav .faq-nav-topic::after {
   content: '';
   flex: none;
@@ -71,7 +85,7 @@
 
 .faq-nav .faq-nav-topic[aria-pressed='true'] {
   padding-left: 9px;
-  border-left: 4px solid var(--secondary-orange-600);
+  border-left: 4px solid var(--primary-orange-600);
   background-color: #f7ede8;
   color: var(--primary-orange-600);
   font-weight: 700;
@@ -195,7 +209,7 @@
   gap: 6px 12px;
   margin-bottom: 13px;
   padding-bottom: 11px;
-  border-bottom: 3px solid var(--secondary-orange-600);
+  border-bottom: 3px solid var(--primary-orange-600);
 }
 
 .faq-nav .faq-nav-section-title {
@@ -203,6 +217,11 @@
   color: var(--primary-orange-600);
   font-size: clamp(1.28rem, 2.3vw, 1.75rem);
   line-height: 1.25;
+}
+
+.faq-nav :is(.faq-nav-topic, .faq-nav-divider) strong {
+  color: var(--neutral-black);
+  font-weight: var(--font-weight-bold);
 }
 
 .faq-nav .faq-nav-section-count {
@@ -260,28 +279,11 @@
 }
 
 .faq-nav .faq-nav-indicator {
-  position: relative;
   flex: 0 0 22px;
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background-color: #f7ede8;
-  color: var(--primary-orange-600);
-}
-
-.faq-nav .faq-nav-indicator::before,
-.faq-nav .faq-nav-indicator::after {
-  position: absolute;
-  top: 10px;
-  left: 6px;
-  width: 10px;
-  height: 2px;
-  background-color: currentcolor;
-  content: '';
-}
-
-.faq-nav .faq-nav-indicator::after {
-  transform: rotate(90deg);
+  background: #f7ede8 url('../../icons/chevron-down.svg') center / 30px no-repeat;
 }
 
 .faq-nav .faq-nav-question[open] > .faq-nav-summary {
@@ -292,11 +294,7 @@
 
 .faq-nav .faq-nav-question[open] .faq-nav-indicator {
   background-color: var(--primary-orange-600);
-  color: #fff;
-}
-
-.faq-nav .faq-nav-question[open] .faq-nav-indicator::after {
-  transform: none;
+  background-image: url('../../icons/chevron-up-white.svg');
 }
 
 .faq-nav .faq-nav-answer {

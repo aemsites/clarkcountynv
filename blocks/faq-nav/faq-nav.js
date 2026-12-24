@@ -5,6 +5,27 @@ function createElement(tag, className, text) {
   return element;
 }
 
+function appendTopicLabel(element, topic) {
+  const text = topic.textContent;
+  const start = text.length - text.trimStart().length;
+  const end = text.trimEnd().length;
+  const nodes = document.createTreeWalker(topic, NodeFilter.SHOW_TEXT);
+  let offset = 0;
+  let node = nodes.nextNode();
+  while (node) {
+    const value = node.textContent.slice(Math.max(0, start - offset), Math.max(0, end - offset));
+    if (value) {
+      if (node.parentElement.closest('strong, b')) {
+        element.append(createElement('strong', '', value));
+      } else {
+        element.append(value);
+      }
+    }
+    offset += node.textContent.length;
+    node = nodes.nextNode();
+  }
+}
+
 function createQuestion(question, answer) {
   const details = createElement('details', 'faq-nav-question');
   const summary = createElement('summary', 'faq-nav-summary');
@@ -25,20 +46,33 @@ function createQuestion(question, answer) {
 
 export default function decorate(block) {
   const rows = [...block.children];
-  if (rows.some((row) => row.children.length < 3
-    || !row.children[0].textContent.trim()
-    || !row.children[2].textContent.trim())) {
+  const isDivider = (row) => {
+    const [, question, answer] = row.children;
+    return !question?.textContent.trim()
+      && !answer?.textContent.trim()
+      && !answer?.querySelector('img, picture, svg, video, audio, iframe, table, hr');
+  };
+  if (rows.some((row) => !row.children[0]?.textContent.trim()
+    || (!isDivider(row) && (row.children.length < 3 || !row.children[1].textContent.trim())))) {
     // eslint-disable-next-line no-console
-    console.error('FAQ navigation: each row requires a question, answer, and topic.');
+    console.error('FAQ navigation: each row requires a topic and either a question and answer or no other content.');
     return;
   }
 
   const groups = new Map();
+  const navigation = [];
   rows.forEach((row) => {
-    const [question, answer, topic] = row.children;
+    const [topic, question, answer] = row.children;
     const name = topic.textContent.trim();
-    if (!groups.has(name)) groups.set(name, []);
-    groups.get(name).push({ question: question.textContent.trim(), answer });
+    if (isDivider(row)) {
+      navigation.push({ name, topic, divider: true });
+      return;
+    }
+    if (!groups.has(name)) {
+      groups.set(name, { topic, questions: [] });
+      navigation.push({ name, topic, divider: false });
+    }
+    groups.get(name).questions.push({ question: question.textContent.trim(), answer });
   });
 
   const nav = createElement('nav', 'faq-nav-sidebar');
@@ -51,10 +85,10 @@ export default function decorate(block) {
   nav.append(topics, mobileLabel);
 
   const area = createElement('div', 'faq-nav-area');
-  const searchLabel = createElement('label', 'faq-nav-search-label', 'Search questions');
+  const searchLabel = createElement('label', 'faq-nav-search-label', 'Search items');
   const search = createElement('input', 'faq-nav-search');
   search.type = 'search';
-  search.placeholder = 'Search questions and answers';
+  search.placeholder = 'Enter a keyword';
   searchLabel.append(search);
   const toolbar = createElement('div', 'faq-nav-toolbar');
   const status = createElement('p', 'faq-nav-status');
@@ -66,14 +100,15 @@ export default function decorate(block) {
   collapse.type = 'button';
   actions.append(expand, collapse);
   toolbar.append(status, actions);
-  const empty = createElement('p', 'faq-nav-empty', 'No matching questions. Try a different search or topic.');
+  const empty = createElement('p', 'faq-nav-empty', 'No matching items. Try a different search or topic.');
   empty.hidden = true;
   area.append(searchLabel, toolbar, empty);
 
-  const sections = [...groups].map(([name, questions]) => {
+  const sections = [...groups.values()].map(({ topic, questions }) => {
     const section = createElement('section', 'faq-nav-section');
     const header = createElement('div', 'faq-nav-section-head');
-    const heading = createElement('h2', 'faq-nav-section-title', name);
+    const heading = createElement('h2', 'faq-nav-section-title');
+    appendTopicLabel(heading, topic);
     const count = createElement('span', 'faq-nav-section-count');
     header.append(heading, count);
     const answers = createElement('div', 'faq-nav-answers');
@@ -88,16 +123,29 @@ export default function decorate(block) {
     return { section, count, items };
   });
 
-  const topicNames = ['All Questions', ...groups.keys()];
-  const topicButtons = topicNames.map((name, index) => {
-    const topic = createElement('button', 'faq-nav-topic', name);
+  const topicButtons = [];
+  let mobileGroup = select;
+  [{ name: 'All Items', divider: false }, ...navigation].forEach(({ name, topic: authoredTopic, divider }) => {
+    if (divider) {
+      const label = createElement('div', 'faq-nav-divider');
+      appendTopicLabel(label, authoredTopic);
+      topics.append(label);
+      mobileGroup = document.createElement('optgroup');
+      mobileGroup.label = name;
+      select.append(mobileGroup);
+      return;
+    }
+    const index = topicButtons.length;
+    const topic = createElement('button', 'faq-nav-topic');
+    if (authoredTopic) appendTopicLabel(topic, authoredTopic);
+    else topic.textContent = name;
     topic.type = 'button';
     topic.setAttribute('aria-pressed', 'false');
     topics.append(topic);
     const option = createElement('option', '', name);
     option.value = String(index);
-    select.append(option);
-    return topic;
+    mobileGroup.append(option);
+    topicButtons.push(topic);
   });
 
   let selectedTopic = 0;
@@ -115,9 +163,9 @@ export default function decorate(block) {
       });
       section.hidden = !inTopic || sectionCount === 0;
       if (!section.hidden) total += sectionCount;
-      count.textContent = `${sectionCount} ${sectionCount === 1 ? 'question' : 'questions'}`;
+      count.textContent = `${sectionCount} ${sectionCount === 1 ? 'item' : 'items'}`;
     });
-    const noun = total === 1 ? 'question' : 'questions';
+    const noun = total === 1 ? 'item' : 'items';
     const scope = selectedTopic === 0 ? 'in total' : 'in this topic';
     status.textContent = query
       ? `${total} ${noun} matching “${query}”`

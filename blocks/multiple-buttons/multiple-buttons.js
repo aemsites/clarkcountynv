@@ -13,7 +13,7 @@ function getIcon(cell) {
 
 export default function decorate(block) {
   [...block.children].forEach((row) => {
-    const [iconCell, textCell, linkCell] = row.children;
+    const [iconCell, textCell, linkCell, styleCell] = row.children;
     const title = textCell?.textContent.trim();
     const authoredLink = linkCell?.querySelector('a[href]');
     const href = authoredLink?.getAttribute('href') || linkCell?.textContent.trim();
@@ -28,6 +28,13 @@ export default function decorate(block) {
     link.href = href;
     link.classList.remove('button', 'primary', 'secondary', 'icon-only');
     link.classList.add('multiple-buttons-link');
+    const style = styleCell?.textContent.trim().toLowerCase();
+    if (style === 'highlighted') {
+      link.classList.add('highlighted');
+    } else if (style) {
+      // eslint-disable-next-line no-console
+      console.warn(`Multiple buttons: unrecognized style "${style}".`);
+    }
 
     const label = document.createElement('span');
     label.className = 'multiple-buttons-label';

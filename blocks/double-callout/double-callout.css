@@ -9,7 +9,7 @@
   min-width: 0;
   padding: 16px;
   border: 1px solid var(--neutral-black-400);
-  border-top: 4px solid var(--secondary-orange-600);
+  border-top: 4px solid var(--primary-orange-600);
   border-radius: 4px;
   background-color: #f6f4f2;
   color: var(--neutral-black);

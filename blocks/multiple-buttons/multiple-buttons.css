@@ -82,12 +82,19 @@
   outline-offset: 2px;
 }
 
-.multiple-buttons .multiple-buttons-link:hover:focus {
+.multiple-buttons .multiple-buttons-link.highlighted:any-link {
+  border-color: var(--primary-orange-600);
+  background-color: var(--primary-orange-600);
+  color: var(--neutral-white);
+}
+
+.multiple-buttons .multiple-buttons-link.highlighted:hover {
+  border-color: var(--primary-orange-900);
   background-color: var(--primary-orange-900);
   color: var(--neutral-white);
 }
 
-.multiple-buttons .multiple-buttons-link:hover:focus .icon img {
+.multiple-buttons .multiple-buttons-link.highlighted .icon :is(img, svg) {
   filter: brightness(0) invert(1);
 }
 
