@@ -13,6 +13,10 @@
   line-height: 1.25;
 }
 
+.popular-questions .popular-questions-list + .popular-questions-heading {
+  margin-top: 24px;
+}
+
 .popular-questions .popular-questions-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

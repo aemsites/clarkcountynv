@@ -20,16 +20,31 @@ export default function decorate(block) {
     return;
   }
 
-  const heading = titleCell.querySelector('h1, h2, h3, h4, h5, h6')
-    || document.createElement('h2');
-  if (!heading.parentElement) heading.textContent = titleCell.textContent.trim();
-  heading.classList.add('popular-questions-heading');
+  const content = document.createDocumentFragment();
+  let list;
+  const startSection = (cell) => {
+    const heading = cell.querySelector('h1, h2, h3, h4, h5, h6')
+      || document.createElement('h2');
+    if (!heading.parentElement) heading.textContent = cell.textContent.trim();
+    heading.classList.add('popular-questions-heading');
 
-  const list = document.createElement('ul');
-  list.className = 'popular-questions-list';
+    list = document.createElement('ul');
+    list.className = 'popular-questions-list';
+    content.append(heading, list);
+  };
+  startSection(titleCell);
 
+  const nonTextContent = 'a, img, picture, svg, video, audio, iframe, table, hr, .icon';
+  const hasContent = (cell) => cell.textContent.trim() || cell.querySelector(nonTextContent);
   rows.forEach((row) => {
     const [iconCell, textCell, linkCell] = row.children;
+    if (iconCell?.textContent.trim()
+      && !iconCell.querySelector(nonTextContent)
+      && [...row.children].slice(1).every((cell) => !hasContent(cell))) {
+      startSection(iconCell);
+      return;
+    }
+
     const text = textCell?.textContent.trim();
     const authoredLink = linkCell?.querySelector('a[href]');
     const href = authoredLink?.getAttribute('href') || linkCell?.textContent.trim();
@@ -67,5 +82,5 @@ export default function decorate(block) {
     list.append(item);
   });
 
-  block.replaceChildren(heading, list);
+  block.replaceChildren(content);
 }
