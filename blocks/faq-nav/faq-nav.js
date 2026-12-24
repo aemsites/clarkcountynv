@@ -186,7 +186,13 @@ export default function decorate(block) {
 
   search.addEventListener('input', render);
   topicButtons.forEach((topic, index) => {
-    topic.addEventListener('click', () => selectTopic(index));
+    topic.addEventListener('click', () => {
+      selectTopic(index);
+      area.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+        block: 'start',
+      });
+    });
   });
   select.addEventListener('change', () => selectTopic(Number(select.value)));
 
